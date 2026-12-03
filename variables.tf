@@ -47,10 +47,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_hub_connections : (
+        can(regex("^[\\da-zA-Z][-_.\\da-zA-Z]{0,78}[_\\da-zA-Z]$", v.name))
+      )
+    ])
+    error_message = "must be between 1 and 80 characters and begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, underscores, periods, or hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
         v.routing == null || (v.routing.propagated_route_table == null || (v.routing.propagated_route_table.labels == null || (alltrue([for x in v.routing.propagated_route_table.labels : length(x) > 0]))))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
+        v.routing == null || (v.routing.static_vnet_local_route_override_criteria == null || (contains(["Contains", "Equal"], v.routing.static_vnet_local_route_override_criteria)))
+      )
+    ])
+    error_message = "must be one of: Contains, Equal"
   }
   validation {
     condition = alltrue([
@@ -60,6 +76,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
