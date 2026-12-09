@@ -20,6 +20,11 @@ Optional:
             - address_prefixes (optional)
             - name (optional)
             - next_hop_ip_address (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -42,6 +47,12 @@ EOT
         name                = optional(string)
         next_hop_ip_address = optional(string)
       })))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
