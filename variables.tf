@@ -66,6 +66,46 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_hub_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_hub_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.remote_virtual_network_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
+        v.routing == null || (v.routing.associated_route_table_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.associated_route_table_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
+        v.routing == null || (v.routing.inbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.inbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
+        v.routing == null || (v.routing.outbound_route_map_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.routing.outbound_route_map_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
         v.routing == null || (v.routing.propagated_route_table == null || (v.routing.propagated_route_table.labels == null || (alltrue([for x in v.routing.propagated_route_table.labels : length(x) > 0]))))
       )
     ])
@@ -74,10 +114,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_hub_connections : (
+        v.routing == null || (v.routing.propagated_route_table == null || (v.routing.propagated_route_table.route_table_ids == null || (alltrue([for x in v.routing.propagated_route_table.route_table_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_hub_connections : (
         v.routing == null || (v.routing.static_vnet_local_route_override_criteria == null || (contains(["Contains", "Equal"], v.routing.static_vnet_local_route_override_criteria)))
       )
     ])
-    error_message = "must be one of: Contains, Equal"
+    error_message = "must be one of: \"Contains\", \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -87,6 +135,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
